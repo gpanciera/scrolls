@@ -1,69 +1,59 @@
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element */
+import ArrowLink from "@/components/ArrowLink";
+import FeaturedScroll from "@/components/FeaturedScroll";
+import { FEATURED_SCROLLS } from "@/lib/config";
+import { getCollection } from "@/lib/ochre";
 import styles from "./page.module.css";
 
-export default function Home() {
+export default async function Home() {
+  const collection = await getCollection();
+  const featured = FEATURED_SCROLLS.flatMap(({ uuid, focusX }) => {
+    const scroll = collection.find((s) => s.uuid === uuid);
+    return scroll ? [{ scroll, focusX }] : [];
+  });
+  // Fall back to the first scrolls in the collection if the featured list is stale.
+  const items = featured.length > 0 ? featured : collection.slice(0, 3).map((scroll) => ({ scroll, focusX: 0.5 }));
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
+    <>
+      <section className={styles.hero}>
+        <img src="/figma/hero.png" alt="" className={styles.heroImage} />
+        <div className={styles.overlay} aria-hidden />
         <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+          <div className={styles.titleBlock}>
+            <p className={`eyebrow ${styles.heroEyebrow}`}>Center for the Art of East Asia</p>
+            <h1 className={styles.heroTitle}>East Asian Scroll Paintings Archive</h1>
+          </div>
+          <div className={styles.introText}>
+            <p className={styles.lede}>
+              An open research archive preserving East Asian scroll and screen paintings in high resolution
+            </p>
+            <div className={styles.heroLinkRow}>
+              <ArrowLink href="/collection/" variant="light">
+                View all scrolls
+              </ArrowLink>
+            </div>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <div className={styles.spacer} />
+
+      <div className={styles.collectionHeader}>
+        <div>
+          <p className="eyebrow">Digital Collection</p>
+          <h2 className={`headline-med ${styles.h2}`}>Featured Scrolls</h2>
         </div>
-      </main>
-    </div>
+        <ArrowLink href="/collection/">View all scrolls</ArrowLink>
+      </div>
+
+      <section className={styles.featured}>
+        {items.map(({ scroll, focusX }) => (
+          <FeaturedScroll key={scroll.uuid} scroll={scroll} focusX={focusX} />
+        ))}
+      </section>
+
+      <div className={styles.bottomSpacer} />
+    </>
   );
 }

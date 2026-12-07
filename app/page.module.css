@@ -1,150 +1,131 @@
-.page {
-  --background: #fafafa;
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-geist-sans);
-  background-color: var(--background);
+.hero {
+  position: relative;
+  height: 978px;
+  overflow: hidden;
+  background: #2b2a24;
 }
 
-.main {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  max-width: 800px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
+/* Matches the Figma crop: a 1959×1321 frame with the image at 120.48% width,
+   offset -1.08% / -0.38%. */
+.heroImage {
+  position: absolute;
+  left: -21px;
+  top: -5px;
+  width: 2360px;
+  height: 1322px;
+  max-width: none;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 604px;
+  height: 1004px;
+  background: linear-gradient(to left, #fff 0%, #c1c1c1 35.98%, #585858 100%);
+  mix-blend-mode: multiply;
+  opacity: 0.4;
 }
 
 .intro {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 572px;
+  max-width: 100%;
+  padding: var(--page-gutter);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 24px;
-}
-
-.intro h1 {
-  max-width: 320px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
-}
-
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
-}
-
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.ctas {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  max-width: 440px;
   gap: 16px;
-  font-size: 14px;
 }
 
-.ctas a {
+.titleBlock {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heroEyebrow {
+  mix-blend-mode: screen;
+}
+
+.heroTitle {
+  max-width: 760px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 84.956px;
+  line-height: 83.354px;
+  letter-spacing: -5.2096px;
+  color: #fff;
+}
+
+.introText {
+  max-width: 576px;
+}
+
+.lede {
+  font-size: 18px;
+  line-height: 29.25px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.heroLinkRow {
+  height: 61px;
+  padding-top: 32px;
+}
+
+.spacer {
+  height: 72px;
+}
+
+.collectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 107px;
+  padding: 0 var(--page-gutter);
+}
+
+.h2 {
+  padding-top: 16px;
+}
+
+.featured {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-  width: fit-content;
-  font-weight: 500;
+  gap: 48px;
+  padding: 36px 0;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
+.bottomSpacer {
+  height: 174px; /* 314px design spacer minus the footer's 140px top margin */
 }
 
-a.secondary {
-  border-color: var(--button-secondary-border);
-}
-
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
+@media (max-width: 1100px) {
+  .hero {
+    height: clamp(560px, 80vw, 978px);
   }
-
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
+  .heroImage {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
   }
 }
 
-@media (max-width: 600px) {
-  .main {
-    padding: 48px 24px;
+@media (max-width: 720px) {
+  .heroTitle {
+    font-size: 56px;
+    line-height: 56px;
+    letter-spacing: -3px;
   }
-
-  .intro {
+  .collectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 16px;
   }
-
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
-  }
-
-  .page {
-    --background: #000;
-    --foreground: #000;
-
-    --text-primary: #ededed;
-    --text-secondary: #999;
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
-  }
-}
-
-.code {
-  font-family: var(--font-geist-mono);
-  font-size: 0.9em;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  padding: 0.1em 0.4em;
-  border-radius: 6px;
 }

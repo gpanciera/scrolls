@@ -1,0 +1,44 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 29px;
+  padding-bottom: 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.light {
+  color: #fff;
+  border-bottom: 1px solid #ababab;
+}
+
+.dark {
+  color: #000;
+}
+
+.icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  transition: transform 150ms ease;
+}
+
+.link:hover .icon {
+  transform: translateX(3px);
+}
+
+/* Vector box sits at inset 29.17% / 20.83% of the 16px icon, and the SVG
+   overflows that box by -8.5% / -6.07% (its stroke caps). */
+.vector {
+  position: absolute;
+  top: calc(29.17% - 0.567px);
+  left: calc(20.83% - 0.567px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

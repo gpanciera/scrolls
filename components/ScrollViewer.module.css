@@ -1,0 +1,48 @@
+.viewer {
+  width: 100%;
+  padding-top: 12px;
+  background: #fff;
+  /* Clover 4 theme tokens: black round controls with white glyphs, as in the design. */
+  --clover-color-control: #000;
+  --clover-color-control-glyph: #fff;
+  --clover-canvas-background: var(--color-viewer-bg);
+}
+
+.frame {
+  position: relative;
+  height: 678px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 678px;
+  background: var(--color-viewer-bg);
+  color: var(--color-subtle);
+  font-size: 14px;
+}
+
+.autoscroll {
+  order: -1; /* sits to the left of Clover's zoom controls */
+  display: flex;
+  gap: 7px;
+  margin-right: 34px;
+  pointer-events: auto;
+}
+
+.autoscrollButton {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.autoscrollButton[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px rgba(165, 42, 29, 0.85);
+}
+
+.autoscrollButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# East Asian Scroll Paintings Archive — prototype
 
-## Getting Started
+Next.js static-export prototype of the EASPA Figma designs (Homepage, Collection Search,
+Record Page). Data and images come live from UChicago OCHRE and the UChicago IIIF image
+server; the image viewer is [Clover 4](https://clover.iiif.library.northwestern.edu/docs) (`@nulib/clover`).
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # static site in ./out (fetches OCHRE at build time)
+npx serve out    # preview the static build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Rebuild to pick up changes made in OCHRE.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where the data comes from
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| | OCHRE |
+|---|---|
+| Collection | Set `71edaabb-1916-4300-b317-6a14a23693e3` ("Scroll paintings"), linked from the website Collection element `3c87fcfd-…` |
+| Each scroll | Resource fetched with `ochre-sdk` `fetchItem` (properties, periods, notes, copyright) |
+| Images | IIIF Image API service from each item's thumbnail (`iiif-image.lib.uchicago.edu/ark:61001/…`) |
+| Viewer manifest | OCHRE's ARK manifest when it resolves; otherwise generated at build time from the image service (`lib/iiif.ts`) |
 
-## Learn More
+Collection facets map to OCHRE properties: Source → *Holding institution*, Culture →
+*Cultural context*, Period → item periods, Subject → *Subject*.
 
-To learn more about Next.js, take a look at the following resources:
+## Key files
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `lib/config.ts` — collection Set UUID and featured scrolls (with crop focus)
+- `lib/ochre.ts` — build-time fetch + normalization to the `Scroll` model
+- `lib/iiif.ts` — IIIF crop URLs and manifest generation
+- `components/CollectionSearch.tsx` — client-side search, facets, sort, grid/list (state in the URL)
+- `components/ScrollViewer.tsx` — Clover 4 `Canvas` + autoscroll controls (via its `onReady` handle)
+- `public/figma/` — static assets exported from Figma
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Notes
 
-## Deploy on Vercel
+- **No image downloads.** Scrolls are shown only as tiles in the viewer; the site does not
+  link to OCHRE's download options (full-resolution TIFF), the IIIF `info.json`, or image
+  URLs, and the permanent URL is shown as text, not a link. Cards and featured strips are
+  small cropped JPEGs (≤960px / ≤2880px wide). The image server itself caps whole-image
+  requests at 3000px (`maxWidth`/`maxHeight`); the 256px tiles are full resolution, as
+  deep zoom requires. Real enforcement has to happen on the image server, not in this site.
+- **Image dimensions** aren't in OCHRE; `lib/ochre.ts` reads them (and the IIIF level)
+  from each image's `info.json` at build time. They're required for the viewer manifest
+  (canvas size) and for computing crop regions.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `app/globals.css` puts base resets in `@layer reset`, declared before Clover's
+  `@layer clover`. Keep element-level resets (e.g. `button`) in that layer, or they will
+  override Clover's styling.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Fonts: Rothek and Geist are self-hosted from `public/fonts` (via `next/font/local`);
+  DM Sans (eyebrow labels) comes from Google Fonts.
+- The footer is ported from the CAEA website (logo: `components/UChicagoLogoNew.js`;
+  breakpoints from its scTheme, listed in `components/Footer.module.css`).
+- "About" and the language switcher are visual only.

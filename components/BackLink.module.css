@@ -1,0 +1,32 @@
+/* Mirrors ArrowLink ("View all scrolls →") with the arrow reversed. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 29px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: #000;
+  white-space: nowrap;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  transform: rotate(180deg);
+  transition: transform 150ms ease;
+}
+
+.link:hover .icon {
+  transform: rotate(180deg) translateX(3px);
+}
+
+.link:hover span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,142 @@
+/*
+ * Breakpoints from the CAEA site's scTheme:
+ * xs 500px, sm 640px, md 1024px, lg 1280px, xl 1920px.
+ */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  margin-top: 140px; /* the design's vertical spacer above the footer */
+  background-color: #404040;
+  color: #fffe;
+  border-top: 1px solid #78787878;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.footer a {
+  color: inherit;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.centerInfo {
+  max-width: 60ch;
+  margin: 1.5rem;
+  font-style: italic;
+  font-weight: 200;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.logo {
+  position: relative;
+  top: -20px;
+  left: -16px;
+  order: 0;
+  width: max(330px, 27vw);
+  margin-bottom: 1.5rem;
+}
+
+.logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.address {
+  order: 2;
+  margin-bottom: 1.5rem;
+  font-style: normal;
+  font-weight: 200;
+}
+
+.otherLinks {
+  display: flex;
+  flex-direction: column;
+  order: 3;
+  margin-bottom: 1.5rem;
+}
+
+.otherLinks a {
+  width: max-content;
+}
+
+.social {
+  display: grid;
+  grid-template-columns: 50px 50px auto;
+  order: 4;
+  color: #fffe;
+}
+
+.social a {
+  display: inline-flex;
+  width: max-content;
+  font-size: 1rem;
+}
+
+.copyright {
+  margin: 0.75rem 0 1.5rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 200;
+}
+
+@media (min-width: 640px) {
+  .main {
+    padding: 5vw;
+  }
+  .copyright {
+    font-size: 0.95rem;
+    margin: 0 auto 1.5em 5vw;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 600px) {
+  .centerInfo {
+    max-width: 70ch;
+    margin: 3.5vw auto 0 5vw;
+  }
+}
+
+@media (min-width: 1024px) {
+  .logo {
+    margin-bottom: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .main {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 2.5vw 5vw 2vw 5vw;
+  }
+  .logo {
+    margin: 5px 5vw 0 0;
+  }
+  .address {
+    order: 1;
+    margin-bottom: 0;
+    margin-right: 3vw;
+    min-width: 25ch;
+  }
+  .otherLinks {
+    margin-right: 4vw;
+    min-width: 19ch;
+  }
+  .copyright {
+    margin: 0.75rem auto 1.5em auto;
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 600px) {
+  .centerInfo {
+    max-width: 100ch;
+  }
+}

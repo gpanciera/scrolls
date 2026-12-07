@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@nulib/clover": "^4.13.1",
     "next": "16.5.1",
+    "ochre-sdk": "^1.3.38",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-icons": "^5.7.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",

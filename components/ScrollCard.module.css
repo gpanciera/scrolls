@@ -1,0 +1,88 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  flex: 1 0 0;
+  min-width: 380px;
+  max-width: 480px;
+}
+
+.imageContainer {
+  display: flex;
+  aspect-ratio: 432 / 305;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-placeholder);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 1080px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 29.25px;
+  color: var(--color-ink);
+}
+
+.card:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--color-muted);
+}
+
+/* List layout */
+.list {
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  flex: 1 0 100%;
+  max-width: none;
+}
+
+.list .imageContainer {
+  width: 240px;
+  flex-shrink: 0;
+}
+
+/* The base card component in the design allows 300px; the page instance uses 380px.
+   Drop to the base minimum on narrower screens so two columns still fit. */
+@media (max-width: 1440px) {
+  .card {
+    min-width: 300px;
+  }
+}
+
+@media (max-width: 720px) {
+  .card {
+    min-width: 100%;
+  }
+  .list .imageContainer {
+    width: 120px;
+  }
+}
