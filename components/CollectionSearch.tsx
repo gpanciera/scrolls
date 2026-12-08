@@ -104,6 +104,9 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
   const [layout, setLayout] = useState<Layout>("grid");
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // On narrow screens the filters fold away behind one button (the CSS shows them
+  // always on wider ones, where this does nothing).
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -278,31 +281,48 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
 
       <div className={styles.body}>
         <aside className={styles.facets} aria-label="Filters">
-          <div className={styles.activeFilters}>
-            <h2 className={styles.facetTitle}>Active Filters</h2>
-            {activeChips.length === 0 ? (
-              <p className={styles.none}>None</p>
-            ) : (
-              <div className={styles.chips}>
-                {activeChips.map((chip) => (
-                  <button key={chip.label} type="button" className={styles.chip} onClick={chip.remove}>
-                    <img src="/figma/close.svg" alt="" width={16} height={16} />
-                    <span>{chip.label}</span>
-                    <span className="visually-hidden">(remove filter)</span>
-                  </button>
-                ))}
-              </div>
-            )}
+          <button
+            type="button"
+            className={styles.filtersToggle}
+            aria-expanded={filtersOpen}
+            aria-controls="filter-panel"
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            <span className={styles.facetTitle}>
+              Filters
+              {activeChips.length > 0 && <span className={styles.filtersCount}> ({activeChips.length} active)</span>}
+            </span>
+            <span className={styles.facetToggle} aria-hidden>
+              {filtersOpen ? "−" : "+"}
+            </span>
+          </button>
+          <div id="filter-panel" className={`${styles.filterPanel} ${filtersOpen ? styles.filterPanelOpen : ""}`}>
+            <div className={styles.activeFilters}>
+              <h2 className={styles.facetTitle}>Active Filters</h2>
+              {activeChips.length === 0 ? (
+                <p className={styles.none}>None</p>
+              ) : (
+                <div className={styles.chips}>
+                  {activeChips.map((chip) => (
+                    <button key={chip.label} type="button" className={styles.chip} onClick={chip.remove}>
+                      <img src="/figma/close.svg" alt="" width={16} height={16} />
+                      <span>{chip.label}</span>
+                      <span className="visually-hidden">(remove filter)</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {facetOptions.map(({ facet, options }) => (
+              <Facet
+                key={facet.key}
+                facet={facet}
+                options={options}
+                selected={filters[facet.key]}
+                onToggle={(v) => toggleFilter(facet.key, v)}
+              />
+            ))}
           </div>
-          {facetOptions.map(({ facet, options }) => (
-            <Facet
-              key={facet.key}
-              facet={facet}
-              options={options}
-              selected={filters[facet.key]}
-              onToggle={(v) => toggleFilter(facet.key, v)}
-            />
-          ))}
         </aside>
 
         <section className={`${styles.results} ${layout === "list" ? styles.resultsList : ""}`}>
