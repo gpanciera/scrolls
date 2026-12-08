@@ -13,8 +13,12 @@ const Canvas = dynamic(() => import("@nulib/clover").then((m) => m.Canvas), {
   loading: () => <div className={styles.loading}>Loading viewer…</div>,
 });
 
-/** Seconds to pan one viewport width while autoscrolling. */
+/** Seconds to pan one viewport width while autoscrolling, at 1×. */
 const SECONDS_PER_SCREEN = 28;
+/** Autoscroll speeds the speed button steps through. */
+const SPEEDS = [0.5, 1, 2, 4] as const;
+/** Milliseconds without pointer movement before the controls fade out. */
+const HIDE_DELAY = 2500;
 
 /**
  * The view a handscroll is read from: the painting filling the viewer's height, at its
@@ -32,13 +36,32 @@ function scrollStartBounds(canvas: CanvasHandle): Rect | null {
 export default function ScrollViewer({ manifest, label }: { manifest: object; label: string }) {
   const [canvas, setCanvas] = useState<CanvasHandle | null>(null);
   const [direction, setDirection] = useState<-1 | 0 | 1>(0);
+  const [speedIndex, setSpeedIndex] = useState(1);
+  const speed = SPEEDS[speedIndex];
   const frame = useRef<number | null>(null);
+
+  // Clover 4 fades its controls only over video and sound, so for a painting we do it:
+  // shown while the pointer moves over the viewer, hidden a moment after it stops or
+  // leaves. Hovering or keyboard focus on a control keeps them (see the CSS).
+  const [idle, setIdle] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const wake = useCallback(() => {
+    setIdle(false);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setIdle(true), HIDE_DELAY);
+  }, []);
+  const sleepSoon = () => {
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setIdle(true), 600);
+  };
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   const onReady = useCallback((handle: CanvasHandle) => {
     setCanvas(handle);
     const start = scrollStartBounds(handle);
     if (start) handle.fitBounds(start, true);
-  }, []);
+    wake(); // show the controls on arrival, then let them fade
+  }, [wake]);
 
   // Autoscroll: slide the current view sideways a little each frame (world units).
   useEffect(() => {
@@ -52,7 +75,7 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
       if (!home) return;
       const minX = home.x;
       const maxX = home.x + home.width - view.width;
-      const x = Math.min(Math.max(view.x + (direction * view.width * dt) / SECONDS_PER_SCREEN, minX), maxX);
+      const x = Math.min(Math.max(view.x + (direction * view.width * dt * speed) / SECONDS_PER_SCREEN, minX), maxX);
       canvas.fitBounds({ ...view, x }, true);
       // Stop only at the end we're travelling towards. (The view opens flush with the
       // right-hand end, so checking both ends stopped a leftward scroll on its first frame.)
@@ -66,7 +89,7 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
     };
-  }, [canvas, direction]);
+  }, [canvas, direction, speed]);
 
   const toggle = (d: -1 | 1) => setDirection((cur) => (cur === d ? 0 : d));
 
@@ -76,7 +99,16 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
   };
 
   return (
-    <div className={styles.viewer} onPointerDownCapture={stopOnInteract} onWheelCapture={stopOnInteract}>
+    <div
+      className={`${styles.viewer} ${idle ? styles.idle : ""}`}
+      onPointerDownCapture={(e) => {
+        stopOnInteract(e);
+        wake();
+      }}
+      onWheelCapture={stopOnInteract}
+      onPointerMove={wake}
+      onPointerLeave={sleepSoon}
+    >
       <div className={styles.frame}>
         <Canvas
           iiifContent={manifest as Record<string, unknown>}
@@ -105,6 +137,15 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
               onClick={() => toggle(-1)}
             >
               <img src="/figma/autoscroll-left.svg" alt="" width={36} height={36} />
+            </button>
+            <button
+              type="button"
+              className={styles.speedButton}
+              aria-label={`Autoscroll speed ${speed}×, change`}
+              title="Autoscroll speed"
+              onClick={() => setSpeedIndex((i) => (i + 1) % SPEEDS.length)}
+            >
+              {speed === 0.5 ? "½" : speed}×
             </button>
           </div>
         </Canvas>

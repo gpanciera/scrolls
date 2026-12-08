@@ -28,7 +28,37 @@
   display: flex;
   gap: 7px;
   margin-right: 34px;
-  pointer-events: auto;
+  pointer-events: var(--clover-controls-events, auto);
+}
+
+/* Our auto-hide (see ScrollViewer.tsx): Clover's own controls, the top scrim and our
+   autoscroll buttons all follow --clover-controls-shown. Kept while a control is hovered
+   or has keyboard focus. */
+.idle :global(.clover-canvas):not(:has(:focus-visible, :global(.clover-canvas-controls) :hover)) {
+  --clover-controls-shown: 0;
+  --clover-controls-events: none;
+  --clover-controls-timing: var(--clover-controls-leave);
+}
+
+.speedButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 18px;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.speedButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .autoscrollButton {
