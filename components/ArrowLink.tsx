@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import styles from "./ArrowLink.module.css";
+import { asset } from "@/lib/site";
 
 type Props = {
   href: string;
@@ -17,7 +18,7 @@ export default function ArrowLink({ href, children, variant = "dark", className 
       <span className={styles.icon} aria-hidden>
         <span className={styles.vector}>
           <img
-            src={variant === "light" ? "/figma/arrow-white.svg" : "/figma/arrow-black.svg"}
+            src={variant === "light" ? asset("/figma/arrow-white.svg") : asset("/figma/arrow-black.svg")}
             alt=""
             width={10.4667}
             height={7.8}

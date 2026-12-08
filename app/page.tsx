@@ -5,6 +5,7 @@ import HeroScroll from "@/components/HeroScroll";
 import { FEATURED_SCROLLS, HERO_SCROLL } from "@/lib/config";
 import { getCollection } from "@/lib/ochre";
 import styles from "./page.module.css";
+import { asset } from "@/lib/site";
 
 export default async function Home() {
   const collection = await getCollection();
@@ -25,10 +26,10 @@ export default async function Home() {
             label={hero.title}
             start={HERO_SCROLL.start}
             secondsPerScreen={HERO_SCROLL.secondsPerScreen}
-            poster="/figma/hero.png"
+            poster={asset("/figma/hero.png")}
           />
         ) : (
-          <img src="/figma/hero.png" alt="" className={styles.heroImage} />
+          <img src={asset("/figma/hero.png")} alt="" className={styles.heroImage} />
         )}
         <div className={styles.overlay} aria-hidden />
         <div className={styles.intro}>

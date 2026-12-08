@@ -6,6 +6,7 @@ import { displayTerm } from "@/lib/iiif";
 import { RETURN_KEY } from "./BackLink";
 import ScrollCard, { type CardScroll } from "./ScrollCard";
 import styles from "./CollectionSearch.module.css";
+import { asset, BASE_PATH } from "@/lib/site";
 
 type SearchScroll = CardScroll & { searchText: string };
 
@@ -91,7 +92,9 @@ function writeUrlState(state: { query: string; scope: Scope; sort: SortKey; layo
   const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
   window.history.replaceState(null, "", url);
   // Lets a record page's Back link return to these exact results.
-  sessionStorage.setItem(RETURN_KEY, url);
+  // Saved without the base path: the back link is a <Link>, which adds it again.
+  const route = url.startsWith(BASE_PATH) ? url.slice(BASE_PATH.length) || "/" : url;
+  sessionStorage.setItem(RETURN_KEY, route);
 }
 
 /* ---------- Component ---------- */
@@ -183,10 +186,10 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
           <label className={styles.searchUnderline}>
             <span className={styles.searchIcon} aria-hidden>
               <span className={styles.searchCircle}>
-                <img src="/figma/search-icon-circle.svg" alt="" width={11.4078} height={11.4078} />
+                <img src={asset("/figma/search-icon-circle.svg")} alt="" width={11.4078} height={11.4078} />
               </span>
               <span className={styles.searchHandle}>
-                <img src="/figma/search-icon-handle.svg" alt="" width={4.42344} height={4.42344} />
+                <img src={asset("/figma/search-icon-handle.svg")} alt="" width={4.42344} height={4.42344} />
               </span>
             </span>
             <span className="visually-hidden">Search the collection</span>
@@ -213,7 +216,7 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
             >
               Options
               <img
-                src="/figma/keyboard-arrow-down.svg"
+                src={asset("/figma/keyboard-arrow-down.svg")}
                 alt=""
                 width={24}
                 height={24}
@@ -248,7 +251,7 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
         <div className={styles.grow} />
         <label className={styles.sort}>
           <span>Sort by: {SORTS[sort].label}</span>
-          <img src="/figma/keyboard-arrow-down.svg" alt="" width={24} height={24} />
+          <img src={asset("/figma/keyboard-arrow-down.svg")} alt="" width={24} height={24} />
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort by">
             {Object.entries(SORTS).map(([key, { label }]) => (
               <option key={key} value={key}>
@@ -265,7 +268,7 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
             onClick={() => setLayout("grid")}
             className={styles.gridButton}
           >
-            <img src="/figma/grid-view.svg" alt="" width={24} height={24} />
+            <img src={asset("/figma/grid-view.svg")} alt="" width={24} height={24} />
           </button>
           <button
             type="button"
@@ -274,7 +277,7 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
             onClick={() => setLayout("list")}
             className={styles.listButton}
           >
-            <img src="/figma/list-view.svg" alt="" width={30} height={30} />
+            <img src={asset("/figma/list-view.svg")} alt="" width={30} height={30} />
           </button>
         </div>
       </div>
@@ -305,7 +308,7 @@ export default function CollectionSearch({ scrolls }: { scrolls: SearchScroll[] 
                 <div className={styles.chips}>
                   {activeChips.map((chip) => (
                     <button key={chip.label} type="button" className={styles.chip} onClick={chip.remove}>
-                      <img src="/figma/close.svg" alt="" width={16} height={16} />
+                      <img src={asset("/figma/close.svg")} alt="" width={16} height={16} />
                       <span>{chip.label}</span>
                       <span className="visually-hidden">(remove filter)</span>
                     </button>

@@ -6,12 +6,18 @@ server; the image viewer is [Clover 4](https://clover.iiif.library.northwestern.
 
 ```sh
 npm install
-npm run dev      # http://localhost:3000
+npm run dev      # http://localhost:3000/scrolls/
 npm run build    # static site in ./out (fetches OCHRE at build time)
-npx serve out    # preview the static build
 ```
 
 Rebuild to pick up changes made in OCHRE.
+
+The site is served from a subfolder, https://caea-test.lib.uchicago.edu/scrolls/, so
+every URL starts with `/scrolls`. Upload the *contents* of `out/` into that folder. The
+prefix is set once, as `BASE_PATH` in `lib/site.ts`: Next.js adds it to its own files,
+fonts and links, and `asset()` adds it to plain `<img>` paths for files in `public/`.
+To deploy somewhere else, change it there and rebuild. To preview the build locally,
+serve it from a folder that holds `out/` under the name `scrolls`.
 
 ## Where the data comes from
 

@@ -6,6 +6,7 @@ import type { CanvasHandle, Rect } from "@nulib/clover";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./ScrollViewer.module.css";
+import { asset } from "@/lib/site";
 
 // Clover's canvas draws with WebGL/Canvas2D, so load it only in the browser.
 const Canvas = dynamic(() => import("@nulib/clover").then((m) => m.Canvas), {
@@ -210,7 +211,7 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
               title={direction === 1 ? "Stop" : "Autoscroll right"}
               onClick={() => toggle(1)}
             >
-              <img src="/figma/autoscroll-right.svg" alt="" width={36} height={36} />
+              <img src={asset("/figma/autoscroll-right.svg")} alt="" width={36} height={36} />
             </button>
             <button
               type="button"
@@ -220,7 +221,7 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
               title={direction === -1 ? "Stop" : "Autoscroll left"}
               onClick={() => toggle(-1)}
             >
-              <img src="/figma/autoscroll-left.svg" alt="" width={36} height={36} />
+              <img src={asset("/figma/autoscroll-left.svg")} alt="" width={36} height={36} />
             </button>
             <button
               type="button"
