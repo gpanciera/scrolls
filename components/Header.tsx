@@ -5,7 +5,7 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <Link href="/" className={styles.home}>
-        East Asian Scroll Paintings Archive [PROTOTYPE]
+        East Asian Scroll Paintings Archive [INTERNAL PROTOTYPE]
       </Link>
       <nav className={styles.nav} aria-label="Main">
         <Link href="/collection/" className={styles.link}>

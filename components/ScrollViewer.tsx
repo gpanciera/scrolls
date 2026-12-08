@@ -14,7 +14,7 @@ const Canvas = dynamic(() => import("@nulib/clover").then((m) => m.Canvas), {
 });
 
 /** Seconds to pan one viewport width while autoscrolling. */
-const SECONDS_PER_SCREEN = 14;
+const SECONDS_PER_SCREEN = 28;
 
 /**
  * The view a handscroll is read from: the painting filling the viewer's height, at its
