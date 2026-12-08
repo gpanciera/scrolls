@@ -2,9 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import "@nulib/clover/styles.css";
-import type { CanvasHandle, ControlButtonProps, Rect } from "@nulib/clover";
+import type { CanvasHandle, Rect } from "@nulib/clover";
 import dynamic from "next/dynamic";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./ScrollViewer.module.css";
 
 // Clover's canvas draws with WebGL/Canvas2D, so load it only in the browser.
@@ -28,42 +28,6 @@ function savedSpeedIndex(): number {
     return 1; // no storage (the server, or blocked): 1×
   }
 }
-/**
- * Zoom per click of our zoom buttons: √2, half of Clover's fixed 2× step (two clicks now
- * do what one did). Clover has no option for its step, so the two zoom buttons are
- * replaced (`controlButtons`) with copies of its own that zoom by this instead. The + and
- * − keys still zoom by 2×.
- */
-const ZOOM_PER_CLICK = Math.SQRT2;
-
-/** The mounted Canvas, for the replacement zoom buttons. */
-const CanvasContext = createContext<CanvasHandle | null>(null);
-
-function zoomButton(factor: number, kind: "zoom-in" | "zoom-out") {
-  function ZoomButton({ buttonProps, icon, tip }: ControlButtonProps) {
-    const canvas = useContext(CanvasContext);
-    const available = Boolean(buttonProps.onClick); // Clover leaves it out at the limit
-    return (
-      <button
-        {...buttonProps}
-        className="clover-canvas-button"
-        data-button={kind}
-        onClick={() => {
-          if (available) canvas?.zoomBy(factor, undefined, true);
-        }}
-      >
-        {icon}
-        {tip}
-      </button>
-    );
-  }
-  return ZoomButton;
-}
-const CONTROL_BUTTONS = {
-  zoomIn: zoomButton(ZOOM_PER_CLICK, "zoom-in"),
-  zoomOut: zoomButton(1 / ZOOM_PER_CLICK, "zoom-out"),
-};
-
 /** Milliseconds without pointer movement before the controls fade out. */
 const HIDE_DELAY = 2500;
 
@@ -170,48 +134,45 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
       onPointerLeave={sleepSoon}
     >
       <div className={styles.frame}>
-        <CanvasContext.Provider value={canvas}>
-          <Canvas
-            iiifContent={manifest as Record<string, unknown>}
-            label={label}
-            onReady={onReady}
-            controlButtons={CONTROL_BUTTONS}
-            // A shorter glide after a fast drag than Clover's default (0.25s).
-            options={{ constrainDuringPan: true, maxZoomPixelRatio: 2, gestures: { flickMomentum: 0.1 } }}
-          >
-            <div className={styles.autoscroll}>
-              <button
-                type="button"
-                className={styles.autoscrollButton}
-                aria-pressed={direction === 1}
-                aria-label={direction === 1 ? "Stop autoscroll" : "Autoscroll right"}
-                title={direction === 1 ? "Stop" : "Autoscroll right"}
-                onClick={() => toggle(1)}
-              >
-                <img src="/figma/autoscroll-right.svg" alt="" width={36} height={36} />
-              </button>
-              <button
-                type="button"
-                className={styles.autoscrollButton}
-                aria-pressed={direction === -1}
-                aria-label={direction === -1 ? "Stop autoscroll" : "Autoscroll left"}
-                title={direction === -1 ? "Stop" : "Autoscroll left"}
-                onClick={() => toggle(-1)}
-              >
-                <img src="/figma/autoscroll-left.svg" alt="" width={36} height={36} />
-              </button>
-              <button
-                type="button"
-                className={styles.speedButton}
-                aria-label={`Autoscroll speed ${speed}×, change`}
-                title="Autoscroll speed"
-                onClick={nextSpeed}
-              >
-                {speed === 0.5 ? "½" : speed}×
-              </button>
-            </div>
-          </Canvas>
-        </CanvasContext.Provider>
+        <Canvas
+          iiifContent={manifest as Record<string, unknown>}
+          label={label}
+          onReady={onReady}
+          // A shorter glide after a fast drag than Clover's default (0.25s).
+          options={{ constrainDuringPan: true, maxZoomPixelRatio: 2, gestures: { flickMomentum: 0.1 } }}
+        >
+          <div className={styles.autoscroll}>
+            <button
+              type="button"
+              className={styles.autoscrollButton}
+              aria-pressed={direction === 1}
+              aria-label={direction === 1 ? "Stop autoscroll" : "Autoscroll right"}
+              title={direction === 1 ? "Stop" : "Autoscroll right"}
+              onClick={() => toggle(1)}
+            >
+              <img src="/figma/autoscroll-right.svg" alt="" width={36} height={36} />
+            </button>
+            <button
+              type="button"
+              className={styles.autoscrollButton}
+              aria-pressed={direction === -1}
+              aria-label={direction === -1 ? "Stop autoscroll" : "Autoscroll left"}
+              title={direction === -1 ? "Stop" : "Autoscroll left"}
+              onClick={() => toggle(-1)}
+            >
+              <img src="/figma/autoscroll-left.svg" alt="" width={36} height={36} />
+            </button>
+            <button
+              type="button"
+              className={styles.speedButton}
+              aria-label={`Autoscroll speed ${speed}×, change`}
+              title="Autoscroll speed"
+              onClick={nextSpeed}
+            >
+              {speed === 0.5 ? "½" : speed}×
+            </button>
+          </div>
+        </Canvas>
       </div>
     </div>
   );
