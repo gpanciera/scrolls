@@ -26,6 +26,7 @@
   background: linear-gradient(to left, #fff 0%, #c1c1c1 35.98%, #585858 100%);
   mix-blend-mode: multiply;
   opacity: 0.4;
+  pointer-events: none; /* drags pass through to the scroll behind */
 }
 
 .intro {
@@ -38,6 +39,11 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  pointer-events: none; /* drags pass through, except on the link */
+}
+
+.intro a {
+  pointer-events: auto;
 }
 
 .titleBlock {

@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import ArrowLink from "@/components/ArrowLink";
 import FeaturedScroll from "@/components/FeaturedScroll";
-import { FEATURED_SCROLLS } from "@/lib/config";
+import HeroScroll from "@/components/HeroScroll";
+import { FEATURED_SCROLLS, HERO_SCROLL } from "@/lib/config";
 import { getCollection } from "@/lib/ochre";
 import styles from "./page.module.css";
 
@@ -13,11 +14,22 @@ export default async function Home() {
   });
   // Fall back to the first scrolls in the collection if the featured list is stale.
   const items = featured.length > 0 ? featured : collection.slice(0, 3).map((scroll) => ({ scroll, focusX: 0.5 }));
+  const hero = collection.find((s) => s.uuid === HERO_SCROLL.uuid);
 
   return (
     <>
       <section className={styles.hero}>
-        <img src="/figma/hero.png" alt="" className={styles.heroImage} />
+        {hero?.imageService ? (
+          <HeroScroll
+            service={hero.imageService}
+            label={hero.title}
+            start={HERO_SCROLL.start}
+            secondsPerScreen={HERO_SCROLL.secondsPerScreen}
+            poster="/figma/hero.png"
+          />
+        ) : (
+          <img src="/figma/hero.png" alt="" className={styles.heroImage} />
+        )}
         <div className={styles.overlay} aria-hidden />
         <div className={styles.intro}>
           <div className={styles.titleBlock}>

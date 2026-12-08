@@ -19,3 +19,17 @@ export const FEATURED_SCROLLS: { uuid: string; focusX?: number }[] = [
 ];
 
 export const LANGUAGES = ["eng"] as const;
+
+/**
+ * The homepage hero: a live, tiled view of one scroll that drifts slowly leftward (the
+ * direction a handscroll is read). `start` is the opening view in the image's own pixels:
+ * its left edge and the band of the painting the hero shows top to bottom. The width
+ * follows the hero's shape. These numbers frame the procession with banners from the
+ * Figma hero image (the 15th song).
+ */
+export const HERO_SCROLL = {
+  uuid: "f02682fd-3a78-410f-bc87-fd9c047b43ca", // Eighteen Songs of a Nomad Flute
+  start: { x: 42500, y: 1322, height: 1172 },
+  /** Seconds to drift one hero-width. */
+  secondsPerScreen: 60,
+};
