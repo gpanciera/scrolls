@@ -14,9 +14,20 @@ const Canvas = dynamic(() => import("@nulib/clover").then((m) => m.Canvas), {
 });
 
 /** Seconds to pan one viewport width while autoscrolling, at 1×. */
-const SECONDS_PER_SCREEN = 28;
+const SECONDS_PER_SCREEN = 36;
 /** Autoscroll speeds the speed button steps through. */
-const SPEEDS = [0.5, 1, 2, 4] as const;
+const SPEEDS = [0.5, 1, 2] as const;
+/** Where the reader's chosen speed is kept, so it carries across records and visits. */
+const SPEED_KEY = "easpa:autoscroll-speed";
+
+function savedSpeedIndex(): number {
+  try {
+    const i = SPEEDS.indexOf(Number(localStorage.getItem(SPEED_KEY)) as (typeof SPEEDS)[number]);
+    return i >= 0 ? i : 1;
+  } catch {
+    return 1; // no storage (the server, or blocked): 1×
+  }
+}
 /** Milliseconds without pointer movement before the controls fade out. */
 const HIDE_DELAY = 2500;
 
@@ -36,8 +47,21 @@ function scrollStartBounds(canvas: CanvasHandle): Rect | null {
 export default function ScrollViewer({ manifest, label }: { manifest: object; label: string }) {
   const [canvas, setCanvas] = useState<CanvasHandle | null>(null);
   const [direction, setDirection] = useState<-1 | 0 | 1>(0);
-  const [speedIndex, setSpeedIndex] = useState(1);
+  // The reader's last speed. Read once on the client: on the server there is no storage,
+  // and the speed button only renders in the browser (inside the Canvas), so the
+  // server's default never shows.
+  const [speedIndex, setSpeedIndex] = useState(savedSpeedIndex);
   const speed = SPEEDS[speedIndex];
+
+  const nextSpeed = () => {
+    const next = (speedIndex + 1) % SPEEDS.length;
+    setSpeedIndex(next);
+    try {
+      localStorage.setItem(SPEED_KEY, String(SPEEDS[next]));
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+  };
   const frame = useRef<number | null>(null);
 
   // Clover 4 fades its controls only over video and sound, so for a painting we do it:
@@ -143,7 +167,7 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
               className={styles.speedButton}
               aria-label={`Autoscroll speed ${speed}×, change`}
               title="Autoscroll speed"
-              onClick={() => setSpeedIndex((i) => (i + 1) % SPEEDS.length)}
+              onClick={nextSpeed}
             >
               {speed === 0.5 ? "½" : speed}×
             </button>
