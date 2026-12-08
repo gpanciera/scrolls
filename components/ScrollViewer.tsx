@@ -28,6 +28,11 @@ function savedSpeedIndex(): number {
     return 1; // no storage (the server, or blocked): 1×
   }
 }
+/** A press shorter than CLICK_MS, moving less than CLICK_SLOP pixels, is a click. */
+const CLICK_MS = 400;
+const CLICK_SLOP = 6;
+/** How long a click waits for a second one (a double click zooms instead). */
+const DOUBLE_CLICK_MS = 300;
 /** Milliseconds without pointer movement before the controls fade out. */
 const HIDE_DELAY = 2500;
 
@@ -115,6 +120,13 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
     };
   }, [canvas, direction, speed]);
 
+  // The way the last autoscroll went: a click on the image starts it again that way.
+  // Leftward to begin with, the way a handscroll is read.
+  const lastDirection = useRef<-1 | 1>(-1);
+  useEffect(() => {
+    if (direction !== 0) lastDirection.current = direction;
+  }, [direction]);
+
   const toggle = (d: -1 | 1) => setDirection((cur) => (cur === d ? 0 : d));
 
   // Any manual interaction with the image hands control back to the reader.
@@ -122,13 +134,52 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
     if (direction !== 0 && !(e.target as HTMLElement).closest(`.${styles.autoscroll}`)) setDirection(0);
   };
 
+  // A single click on the painting starts the autoscroll, as on the homepage; a press
+  // while it runs stops it (above), so a click toggles it. A click is a quick press and
+  // release that barely moves (a drag pans instead). The start waits out the double-click
+  // time, so a double click only zooms. Clicks on the controls don't count.
+  const press = useRef<{ x: number; y: number; t: number; wasRunning: boolean } | null>(null);
+  const startTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(startTimer.current), []);
+
+  const onPress = (e: React.PointerEvent) => {
+    // A press while a click waits to start is a double click's second: it zooms, and
+    // neither click starts the autoscroll.
+    const second = startTimer.current !== undefined;
+    clearTimeout(startTimer.current);
+    startTimer.current = undefined;
+    const onControl = (e.target as HTMLElement).closest(".clover-canvas-controls");
+    press.current =
+      e.isPrimary && e.button === 0 && !onControl && !second
+        ? { x: e.clientX, y: e.clientY, t: e.timeStamp, wasRunning: direction !== 0 }
+        : null;
+  };
+  const onRelease = (e: React.PointerEvent) => {
+    const p = press.current;
+    press.current = null;
+    if (!p || p.wasRunning || !canvas) return;
+    if (e.timeStamp - p.t > CLICK_MS || Math.hypot(e.clientX - p.x, e.clientY - p.y) > CLICK_SLOP) return;
+    startTimer.current = setTimeout(() => {
+      startTimer.current = undefined;
+      // At the end it would go towards, go the other way.
+      const view = canvas.getBounds();
+      const home = canvas.getHomeBounds();
+      let d = lastDirection.current;
+      if (home && d < 0 && view.x <= home.x + 1) d = 1;
+      if (home && d > 0 && view.x + view.width >= home.x + home.width - 1) d = -1;
+      setDirection(d);
+    }, DOUBLE_CLICK_MS);
+  };
+
   return (
     <div
       className={`${styles.viewer} ${idle ? styles.idle : ""}`}
       onPointerDownCapture={(e) => {
         stopOnInteract(e);
+        onPress(e);
         wake();
       }}
+      onPointerUpCapture={onRelease}
       // A plain wheel or two-finger swipe scrolls the page, not the image, so it leaves the
       // autoscroll running. Only a pinch (or Ctrl + wheel), which zooms the image, stops it.
       onWheelCapture={(e) => {
