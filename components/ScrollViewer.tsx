@@ -82,7 +82,8 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
           iiifContent={manifest as Record<string, unknown>}
           label={label}
           onReady={onReady}
-          options={{ constrainDuringPan: true, maxZoomPixelRatio: 2 }}
+          // A shorter glide after a fast drag than Clover's default (0.25s).
+          options={{ constrainDuringPan: true, maxZoomPixelRatio: 2, gestures: { flickMomentum: 0.1 } }}
         >
           <div className={styles.autoscroll}>
             <button

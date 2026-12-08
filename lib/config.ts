@@ -30,6 +30,7 @@ export const LANGUAGES = ["eng"] as const;
 export const HERO_SCROLL = {
   uuid: "f02682fd-3a78-410f-bc87-fd9c047b43ca", // Eighteen Songs of a Nomad Flute
   start: { x: 42500, y: 1322, height: 1172 },
-  /** Seconds to drift one hero-width. */
-  secondsPerScreen: 60,
+  /** Seconds to drift one hero-width. (The record page viewer's autoscroll has its own
+   * speed, SECONDS_PER_SCREEN in components/ScrollViewer.tsx.) */
+  secondsPerScreen: 120,
 };

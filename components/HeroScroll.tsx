@@ -12,6 +12,9 @@ const Canvas = dynamic(() => import("@nulib/clover").then((m) => m.Canvas), { ss
 
 /** Milliseconds after a drag ends before the drift picks up again. */
 const RESUME_DELAY = 2500;
+/** A press shorter than this, moving less than CLICK_SLOP pixels, is a click. */
+const CLICK_MS = 400;
+const CLICK_SLOP = 6;
 
 type Props = {
   /** The scroll's IIIF Image API service. */
@@ -27,13 +30,16 @@ type Props = {
 /**
  * A slowly drifting, draggable view of a scroll for the homepage hero. Clover's controls
  * are hidden and zoom gestures are off: the view stays at one height, and the reader can
- * only drag it sideways. A plain wheel and a one-finger swipe still scroll the page.
+ * only drag it sideways, or click to pause and resume the drift. A plain wheel and a one-finger swipe still scroll the page.
  */
 export default function HeroScroll({ service, label, start, secondsPerScreen, poster }: Props) {
   const [canvas, setCanvas] = useState<CanvasHandle | null>(null);
   const [ready, setReady] = useState(false);
   const dragging = useRef(false);
   const resumeAt = useRef(0);
+  // A click (a tap, not a drag) pauses the drift until the next one. Readers who ask for
+  // reduced motion start paused, and can click to set it going.
+  const paused = useRef(false);
 
   /** The view at left edge `x`: the band `start` names, as wide as the hero's shape. */
   const viewAt = useCallback(
@@ -72,11 +78,16 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
     return off;
   }, [canvas, viewAt]);
 
-  // The drift: leftward, a hero-width every `secondsPerScreen`, paused while dragging and
-  // for a moment after. It turns round at either end of the scroll.
   useEffect(() => {
     if (!canvas) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    paused.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, [canvas]);
+
+  // The drift: leftward, a hero-width every `secondsPerScreen`, paused while dragging and
+  // for a moment after, and while the reader has paused it. It turns round at either end
+  // of the scroll.
+  useEffect(() => {
+    if (!canvas) return;
     let direction = -1;
     let last = performance.now();
     let frame = 0;
@@ -84,7 +95,7 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       const home = canvas.getHomeBounds();
-      if (home && !dragging.current && now >= resumeAt.current && !document.hidden) {
+      if (home && !paused.current && !dragging.current && now >= resumeAt.current && !document.hidden) {
         const view = viewAt(canvas, canvas.getBounds().x);
         const minX = home.x;
         const maxX = home.x + home.width - view.width;
@@ -99,11 +110,22 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
     return () => cancelAnimationFrame(frame);
   }, [canvas, viewAt, secondsPerScreen]);
 
-  const onPointerDown = () => {
+  const press = useRef<{ x: number; y: number; t: number } | null>(null);
+
+  const onPointerDown = (e: React.PointerEvent) => {
     dragging.current = true;
+    press.current = e.isPrimary ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   };
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent) => {
     dragging.current = false;
+    const p = press.current;
+    press.current = null;
+    // A click: a quick press and release that barely moved. It toggles the pause.
+    if (e.type === "pointerup" && p && e.timeStamp - p.t < CLICK_MS && Math.hypot(e.clientX - p.x, e.clientY - p.y) < CLICK_SLOP) {
+      paused.current = !paused.current;
+      resumeAt.current = 0;
+      return;
+    }
     resumeAt.current = performance.now() + RESUME_DELAY;
   };
 
@@ -113,7 +135,6 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
       onPointerDownCapture={onPointerDown}
       onPointerUpCapture={onPointerUp}
       onPointerCancelCapture={onPointerUp}
-      onLostPointerCaptureCapture={onPointerUp}
     >
       <Canvas
         src={service}

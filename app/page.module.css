@@ -17,15 +17,19 @@
   pointer-events: none;
 }
 
+/* Darkens the image behind the title so the white text reads over any part of the
+   scroll as it drifts by. */
 .overlay {
   position: absolute;
-  left: 0;
-  top: 1px;
-  width: 604px;
-  height: 1004px;
-  background: linear-gradient(to left, #fff 0%, #c1c1c1 35.98%, #585858 100%);
-  mix-blend-mode: multiply;
-  opacity: 0.4;
+  inset: 0;
+  width: min(900px, 75%);
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.45) 45%,
+    rgba(0, 0, 0, 0.18) 75%,
+    rgba(0, 0, 0, 0) 100%
+  );
   pointer-events: none; /* drags pass through to the scroll behind */
 }
 
