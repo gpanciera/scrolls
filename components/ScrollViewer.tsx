@@ -129,7 +129,11 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
         stopOnInteract(e);
         wake();
       }}
-      onWheelCapture={stopOnInteract}
+      // A plain wheel or two-finger swipe scrolls the page, not the image, so it leaves the
+      // autoscroll running. Only a pinch (or Ctrl + wheel), which zooms the image, stops it.
+      onWheelCapture={(e) => {
+        if (e.ctrlKey) stopOnInteract(e);
+      }}
       onPointerMove={wake}
       onPointerLeave={sleepSoon}
     >
@@ -138,8 +142,13 @@ export default function ScrollViewer({ manifest, label }: { manifest: object; la
           iiifContent={manifest as Record<string, unknown>}
           label={label}
           onReady={onReady}
-          // A shorter glide after a fast drag than Clover's default (0.25s).
-          options={{ constrainDuringPan: true, maxZoomPixelRatio: 2, gestures: { flickMomentum: 0.1 } }}
+          // A shorter glide after a fast drag than Clover's default (0.25s), and no zoom on
+          // a single click (Clover's default); a double click still zooms in.
+          options={{
+            constrainDuringPan: true,
+            maxZoomPixelRatio: 2,
+            gestures: { flickMomentum: 0.1, clickToZoom: false, dblClickToZoom: true },
+          }}
         >
           <div className={styles.autoscroll}>
             <button
