@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#000">
+  <!-- 画 (huà, "painting"): top stroke, 田 field, 凵 enclosure -->
+  <rect x="2" y="3" width="28" height="3"/>
+  <rect x="3" y="10" width="3" height="19"/>
+  <rect x="26" y="10" width="3" height="19"/>
+  <rect x="3" y="26" width="26" height="3"/>
+  <path fill-rule="evenodd" d="M9 9h14v14H9zM11.5 11.5h3.5v3.5h-3.5zM17 11.5h3.5v3.5H17zM11.5 17h3.5v3.5h-3.5zM17 17h3.5v3.5H17z"/>
+</svg>

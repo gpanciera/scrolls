@@ -77,15 +77,29 @@ async function fetchImageInfo(service: string): Promise<IiifInfo | null> {
   }
 }
 
+/* 
+  Converts one OCHRE record, as ochre-sdk returns it, into this app's own Scroll type (lib/types.ts). Every page and component uses Scroll, so this is the only function that needs to know how OCHRE structures its data.
+
+  1. Image service. It takes the thumbnail URL from OCHRE and strips the request off the end (/full/.../default.jpg). What's left is the IIIF image service address. If there's no thumbnail, it builds the address from the ARK id instead.
+  2. Image size. It requests that service's info.json to get the pixel width and height and the server's IIIF profile. OCHRE doesn't store these, and both the viewer manifest and the image crops need them.
+  3. Text fields. It reads the title, periods, notes, description and copyright in English (LANG).
+  4. Facet fields. It pulls specific properties by label into typed fields, such as Artist, Holding institution, Cultural context and Subject. The collection search filters and sorts on these.
+  5. Display list. It builds fields, the ordered label/value list shown on the record page. That's the title, all the record's properties (flattenFields), then Period, Summary, Notes, Credit Line and Permanent URL, with empty entries dropped.
+*/
 async function toScroll(item: Resource): Promise<Scroll> {
   const props = item.properties;
   const title = item.identification.label.getText(LANG);
   const ark = valuesOf(props, "ARK id")[0] ?? null;
+  
+  console.log("🚀 ~ ark:", ark);
 
-  // The OCHRE thumbnail is a IIIF Image API URL; strip the request to get the service base.
+  // OCHRE thumbnail is a IIIF Image API URL; strip the request to get the service base. If no thumbnail, build url from ARK id instead
   const imageService =
     item.image?.href?.replace(/\/full\/[^/]+\/\d+\/default\.\w+$/, "") ??
     (ark ? `https://iiif-image.lib.uchicago.edu/${ark}/file.vaf.tif` : null);
+  
+  console.log("🚀 ~ imageService:", imageService);
+  
   const info = imageService ? await fetchImageInfo(imageService) : null;
 
   const periods = item.periods.map((p) => p.identification.label.getText(LANG));
@@ -138,12 +152,15 @@ async function loadCollection(): Promise<Scroll[]> {
     languages: [...LANGUAGES],
   });
   if (set.error != null) throw new Error(`Failed to fetch OCHRE set: ${set.error}`);
+  
+  console.log("🚀 ~ set:", set);
 
   // The Set listing carries abridged items; fetch each full record for its properties.
   const uuids = set.item.items.map((i) => i.uuid);
   return Promise.all(
     uuids.map(async (uuid) => {
       const res = await fetchItem(uuid, { category: "resource", languages: [...LANGUAGES] });
+      console.log("🚀 ~ res:", res);
       if (res.error != null) throw new Error(`Failed to fetch OCHRE item ${uuid}: ${res.error}`);
       return toScroll(res.item as Resource);
     }),
@@ -154,6 +171,7 @@ async function loadCollection(): Promise<Scroll[]> {
 let collectionPromise: Promise<Scroll[]> | null = null;
 
 export function getCollection(): Promise<Scroll[]> {
+  // only run loadCollection if we haven't already done so
   collectionPromise ??= loadCollection();
   return collectionPromise;
 }

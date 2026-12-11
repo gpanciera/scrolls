@@ -3,9 +3,7 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: 16px;
-  flex: 1 0 0;
-  min-width: 380px;
-  max-width: 480px;
+  min-width: 0;
 }
 
 .imageContainer {
@@ -61,8 +59,6 @@
   flex-direction: row;
   align-items: center;
   gap: 24px;
-  flex: 1 0 100%;
-  max-width: none;
 }
 
 .list .imageContainer {
@@ -70,18 +66,7 @@
   flex-shrink: 0;
 }
 
-/* The base card component in the design allows 300px; the page instance uses 380px.
-   Drop to the base minimum on narrower screens so two columns still fit. */
-@media (max-width: 1440px) {
-  .card {
-    min-width: 300px;
-  }
-}
-
 @media (max-width: 720px) {
-  .card {
-    min-width: 100%;
-  }
   .list .imageContainer {
     width: 120px;
   }

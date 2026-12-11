@@ -218,19 +218,21 @@
 /* ---------- Body: facets + results ---------- */
 
 .body {
+  /* Sidebar and card widths grow gradually from 1440px to 1920px viewports instead of
+     stepping at 1440px, so widening the window never drops a results column. */
   display: flex;
   align-items: flex-start;
   padding: 24px var(--page-gutter) 64px;
 }
 
 .facets {
-  width: 402px;
+  width: clamp(300px, calc(300px + (100vw - 1440px) * 102 / 480), 402px);
   flex-shrink: 0;
   padding-bottom: 36px;
 }
 
 .filterPanel > * {
-  width: 338px;
+  width: clamp(260px, calc(260px + (100vw - 1440px) * 78 / 480), 338px);
 }
 
 .filterPanel > * + * {
@@ -379,15 +381,19 @@
 }
 
 .results {
+  /* Smallest card width; the columns share leftover space equally, so a card alone
+     on the last row stays the same width as the rest. */
+  --card-min: clamp(300px, calc(300px + (100vw - 1440px) * 80 / 480), 380px);
   flex: 1 0 0;
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr));
+  align-content: start;
   gap: 48px 24px;
 }
 
 .resultsList {
+  grid-template-columns: 1fr;
   gap: 24px;
 }
 
@@ -413,14 +419,6 @@
   }
 }
 
-@media (max-width: 1440px) {
-  .facets {
-    width: 300px;
-  }
-  .filterPanel > * {
-    width: 260px;
-  }
-}
 
 @media (max-width: 800px) {
   .searchUnderline {
