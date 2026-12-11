@@ -32,5 +32,5 @@ export const HERO_SCROLL = {
   start: { x: 42500, y: 1322, height: 1172 },
   /** Seconds to drift one hero-width. (The record page viewer's autoscroll has its own
    * speed, SECONDS_PER_SCREEN in components/ScrollViewer.tsx.) */
-  secondsPerScreen: 120,
+  secondsPerScreen: 200,
 };

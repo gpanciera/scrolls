@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import "@nulib/clover/styles.css";
 import type { CanvasHandle } from "@nulib/clover";
@@ -15,6 +14,9 @@ const RESUME_DELAY = 2500;
 /** A press shorter than this, moving less than CLICK_SLOP pixels, is a click. */
 const CLICK_MS = 400;
 const CLICK_SLOP = 6;
+/** The smallest the painting is drawn, in device pixels per image pixel. Below about this,
+ * its silk texture shimmers as it drifts. */
+const MIN_DEVICE_PX_PER_IMAGE_PX = 0.9;
 
 type Props = {
   /** The scroll's IIIF Image API service. */
@@ -23,8 +25,6 @@ type Props = {
   /** Opening view, in image pixels: left edge, and the vertical band to show. */
   start: { x: number; y: number; height: number };
   secondsPerScreen: number;
-  /** Shown until the first tiles are drawn. */
-  poster: string;
 };
 
 /**
@@ -32,21 +32,30 @@ type Props = {
  * are hidden and zoom gestures are off: the view stays at one height, and the reader can
  * only drag it sideways, or click to pause and resume the drift. A plain wheel and a one-finger swipe still scroll the page.
  */
-export default function HeroScroll({ service, label, start, secondsPerScreen, poster }: Props) {
+export default function HeroScroll({ service, label, start, secondsPerScreen }: Props) {
   const [canvas, setCanvas] = useState<CanvasHandle | null>(null);
   const [ready, setReady] = useState(false);
+  const heroRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const resumeAt = useRef(0);
   // A click (a tap, not a drag) pauses the drift until the next one. Readers who ask for
   // reduced motion start paused, and can click to set it going.
   const paused = useRef(false);
 
-  /** The view at left edge `x`: the band `start` names, as wide as the hero's shape. */
+  /**
+   * The view at left edge `x`: the band `start` names, as wide as the hero's shape. A short
+   * hero shows only the band's middle, so the painting is never drawn smaller than
+   * MIN_DEVICE_PX_PER_IMAGE_PX: shrunk any further, its fine silk texture shimmers like
+   * rippling water as it drifts.
+   */
   const viewAt = useCallback(
     (handle: CanvasHandle, x: number) => {
       const { width, height } = handle.getBounds();
       const aspect = height ? width / height : 16 / 9;
-      return { x, y: start.y, width: start.height * aspect, height: start.height };
+      const heroPx = (heroRef.current?.clientHeight ?? 0) * window.devicePixelRatio;
+      const bandHeight = heroPx ? Math.min(start.height, heroPx / MIN_DEVICE_PX_PER_IMAGE_PX) : start.height;
+      const y = start.y + (start.height - bandHeight) / 2;
+      return { x, y, width: bandHeight * aspect, height: bandHeight };
     },
     [start.y, start.height],
   );
@@ -55,7 +64,7 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
     (handle: CanvasHandle) => {
       handle.fitBounds(viewAt(handle, start.x), true);
       setCanvas(handle);
-      // Let the first tiles paint before the poster fades.
+      // Fade the painting in once it is at its starting view and the first tiles have painted.
       setTimeout(() => setReady(true), 400);
     },
     [viewAt, start.x],
@@ -131,7 +140,8 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
 
   return (
     <div
-      className={styles.hero}
+      ref={heroRef}
+      className={`${styles.hero} ${ready ? styles.ready : ""}`}
       onPointerDownCapture={onPointerDown}
       onPointerUpCapture={onPointerUp}
       onPointerCancelCapture={onPointerUp}
@@ -155,7 +165,6 @@ export default function HeroScroll({ service, label, start, secondsPerScreen, po
           },
         }}
       />
-      <img src={poster} alt="" className={`${styles.poster} ${ready ? styles.posterHidden : ""}`} />
     </div>
   );
 }

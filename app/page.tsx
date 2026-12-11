@@ -26,7 +26,6 @@ export default async function Home() {
             label={hero.title}
             start={HERO_SCROLL.start}
             secondsPerScreen={HERO_SCROLL.secondsPerScreen}
-            poster={asset("/figma/hero.png")}
           />
         ) : (
           <img src={asset("/figma/hero.png")} alt="" className={styles.heroImage} />
