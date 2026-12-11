@@ -91,14 +91,14 @@ async function toScroll(item: Resource): Promise<Scroll> {
   const title = item.identification.label.getText(LANG);
   const ark = valuesOf(props, "ARK id")[0] ?? null;
   
-  console.log("🚀 ~ ark:", ark);
+  // console.log("🚀 ~ ark:", ark);
 
   // OCHRE thumbnail is a IIIF Image API URL; strip the request to get the service base. If no thumbnail, build url from ARK id instead
   const imageService =
     item.image?.href?.replace(/\/full\/[^/]+\/\d+\/default\.\w+$/, "") ??
     (ark ? `https://iiif-image.lib.uchicago.edu/${ark}/file.vaf.tif` : null);
   
-  console.log("🚀 ~ imageService:", imageService);
+  // console.log("🚀 ~ imageService:", imageService);
   
   const info = imageService ? await fetchImageInfo(imageService) : null;
 
@@ -153,14 +153,14 @@ async function loadCollection(): Promise<Scroll[]> {
   });
   if (set.error != null) throw new Error(`Failed to fetch OCHRE set: ${set.error}`);
   
-  console.log("🚀 ~ set:", set);
+  // console.log("🚀 ~ set:", set);
 
   // The Set listing carries abridged items; fetch each full record for its properties.
   const uuids = set.item.items.map((i) => i.uuid);
   return Promise.all(
     uuids.map(async (uuid) => {
       const res = await fetchItem(uuid, { category: "resource", languages: [...LANGUAGES] });
-      console.log("🚀 ~ res:", res);
+      // console.log("🚀 ~ res:", res);
       if (res.error != null) throw new Error(`Failed to fetch OCHRE item ${uuid}: ${res.error}`);
       return toScroll(res.item as Resource);
     }),
